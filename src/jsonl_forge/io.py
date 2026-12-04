@@ -190,8 +190,11 @@ class JsonlReader:
         *,
         strict: bool = False,
         on_error: Callable[[MalformedLineError], None] | None = None,
+        name: str | None = None,
     ) -> None:
         self.path = STDIO if path is None else os.fspath(path)
+        #: Name used in error messages (defaults to the path; ``-`` means stdin).
+        self.name = self.path if name is None else name
         self.strict = strict
         self.on_error = on_error
         self.stats = ReadStats()
@@ -211,7 +214,7 @@ class JsonlReader:
                 try:
                     data = _parse_line(stripped)
                 except ValueError as exc:
-                    error = MalformedLineError(line_no, str(exc), self.path)
+                    error = MalformedLineError(line_no, str(exc), self.name)
                     if self.strict:
                         raise error from None
                     stats.record(error)
@@ -222,7 +225,7 @@ class JsonlReader:
                 yield Row(line_no, data, stripped)
         except (gzip.BadGzipFile, EOFError, zlib.error) as exc:
             raise MalformedLineError(
-                stats.lines + 1, f"corrupt gzip stream: {exc}", self.path
+                stats.lines + 1, f"corrupt gzip stream: {exc}", self.name
             ) from None
         finally:
             handle.close()
@@ -315,8 +318,7 @@ def seekable_input(path: str | os.PathLike[str] | None) -> Iterator[str]:
         return
     fd, tmp_path = tempfile.mkstemp(prefix="jf-stdin-", suffix=".jsonl")
     try:
-        with os.fdopen(fd, "wb") as out:
-            source = open_binary(STDIO)
+        with os.fdopen(fd, "wb") as out, contextlib.closing(open_binary(STDIO)) as source:
             shutil.copyfileobj(source, out, _BUFFER_SIZE)
         yield tmp_path
     finally:

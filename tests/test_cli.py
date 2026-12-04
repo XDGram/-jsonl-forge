@@ -486,3 +486,15 @@ def test_broken_pipe_is_silent(tmp_path: Path) -> None:
     _, err = proc.communicate(timeout=60)
     assert proc.returncode == 0
     assert b"Traceback" not in err
+
+
+def test_spooled_stdin_is_named_stdin_in_warnings(run: Run, tmp_path: Path) -> None:
+    result = run("split", "-d", str(tmp_path), stdin=RAW + "oops\n")
+    assert "warning: line 5:" in result.stderr
+    assert "jf-stdin" not in result.stderr
+    assert result.stderr.count("warning") == 1  # the second pass does not warn again
+
+
+def test_stats_shows_range_for_mostly_numeric_fields(run: Run) -> None:
+    data = "".join(json.dumps({"n": i}) + "\n" for i in range(9)) + '{"n": "six"}\n'
+    assert "0 … 8" in run("stats", stdin=data).stdout.decode()

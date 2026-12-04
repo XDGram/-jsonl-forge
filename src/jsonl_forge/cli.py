@@ -78,7 +78,7 @@ class _Context:
                 entry["file"] = source
             self.summary.errors.append(entry)
 
-    def reader(self, path: str) -> JsonlReader:
+    def reader(self, path: str, name: str | None = None) -> JsonlReader:
         _check_input(path)
 
         def on_error(error: MalformedLineError) -> None:
@@ -86,7 +86,7 @@ class _Context:
             self.warn(f"{prefix}line {error.line_no}: {error.reason}")
             self.record_error(error.line_no, error.reason)
 
-        return JsonlReader(path, strict=self.strict, on_error=on_error)
+        return JsonlReader(path, strict=self.strict, on_error=on_error, name=name)
 
     def finish_reading(self, reader: JsonlReader) -> None:
         stats = reader.stats
@@ -310,13 +310,13 @@ def cmd_split(ctx: _Context) -> int:
     _check_input(args.input)
     suffix = ".jsonl.gz" if args.gzip else ".jsonl"
     with seekable_input(args.input) as path:
-        first = ctx.reader(path)
+        first = ctx.reader(path, name=args.input)
         plan = plan_split(
             first, ratios=ratios, seed=args.seed, stratify=args.stratify, group_by=args.group_by
         )
         ctx.finish_reading(first)
         # The second pass sees the same malformed lines; don't warn twice.
-        second = JsonlReader(path, strict=ctx.strict)
+        second = JsonlReader(path, strict=ctx.strict, name=args.input)
         report = write_split(second, plan, args.out_dir, suffix=suffix)
     report_path = os.path.join(args.out_dir, "split_report.json")
     _write_json_file(report_path, report)
@@ -444,9 +444,14 @@ def cmd_diff(ctx: _Context) -> int:
     for path in (args.a, args.b):
         _check_input(path)
     readers: list[JsonlReader] = []
+    names = (args.a, args.b, args.a)  # diff reads a, then b, then a again
 
     def read(path: str) -> Iterator[Row]:
-        reader = ctx.reader(path) if len(readers) < 2 else JsonlReader(path, strict=ctx.strict)
+        name = names[len(readers)]
+        if len(readers) < 2:
+            reader = ctx.reader(path, name=name)
+        else:  # the third pass sees the same malformed lines as the first: don't warn twice
+            reader = JsonlReader(path, strict=ctx.strict, name=name)
         readers.append(reader)
         return iter(reader)
 
