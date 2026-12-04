@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Prompt/completion training row",
+  "type": "object",
+  "required": [
+    "id",
+    "prompt",
+    "completion",
+    "label"
+  ],
+  "properties": {
+    "id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "conversation_id": {
+      "type": "string"
+    },
+    "prompt": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 2000
+    },
+    "completion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "label": {
+      "enum": [
+        "good",
+        "bad",
+        "neutral"
+      ]
+    },
+    "meta": {
+      "type": "object",
+      "required": [
+        "lang"
+      ],
+      "properties": {
+        "lang": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 5
+        },
+        "source": {
+          "type": "string"
+        },
+        "tokens": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}
