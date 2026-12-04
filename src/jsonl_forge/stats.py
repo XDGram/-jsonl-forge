@@ -194,7 +194,7 @@ class DatasetStats:
             present = _pct(f.present, self.rows)
             nulls = _pct(f.nulls, self.rows)
             lengths = f.length_summary()
-            if lengths:
+            if lengths and sum(f.lengths.values()) >= f.num_count:
                 length_text = "{p50:g} / {p90:g} / {p99:g} / {max:g}".format(**lengths)
             elif f.num_count:
                 length_text = f"{_num(f.num_min)} … {_num(f.num_max)}"
