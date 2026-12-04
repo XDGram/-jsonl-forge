@@ -442,6 +442,11 @@ print(reader.stats.malformed, "malformed lines")
 - Optional persistent dedupe index to deduplicate a new file against old ones.
 - `$ref` and `anyOf`/`oneOf` in the schema subset.
 
+## Authors
+
+- [@XDGram](https://github.com/XDGram) — creator and maintainer
+- Built with [Claude Code](https://claude.com/claude-code)
+
 ## Contributing
 
 Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup,

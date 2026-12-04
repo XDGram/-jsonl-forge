@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Fast, dependency-free CLI and library for inspecting, cleaning and splitting JSONL datasets for AI training and evaluation."
 readme = "README.md"
 license = { text = "MIT" }
-authors = [{ name = "XDGram" }]
+authors = [{ name = "XDGram", email = "177488857+XDGram@users.noreply.github.com" }]
 requires-python = ">=3.10"
 dependencies = []
 keywords = ["jsonl", "datasets", "data-cleaning", "llm", "deduplication", "minhash", "cli"]
